@@ -1,0 +1,162 @@
+id: codes-and-classifications
+title: Codes & Classifications
+icon: FileBadge
+description: >
+  Domain code-set checks — clinical codes, colour, and blood-type
+  classifications.
+rules:
+  - name: Valid ICD-10-CM code
+    description: Diagnosis code matches the ICD-10-CM alphanumeric structure.
+    industries: [healthcare]
+    dimension: Validity
+    severity: High
+    check:
+      function: regex_match
+      arguments:
+        column: "{{icd10}}"
+        regex: "^[A-TV-Z][0-9][0-9A-Za-z]([.][0-9A-Za-z]{1,4})?$"
+  - name: Valid CPT code
+    description: Procedure code is five characters consisting of four digits plus one alphanumeric.
+    industries: [healthcare]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{cpt}}"
+        regex: "^[0-9]{4}[0-9A-Za-z]$"
+  - name: Valid FHIR administrative gender
+    description: Gender value is one of the four FHIR administrative gender codes.
+    industries: [healthcare]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{gender}}"
+        allowed: ["'male'", "'female'", "'other'", "'unknown'"]
+  - name: Valid hex colour
+    description: Colour value is a six-digit hexadecimal code prefixed with a hash.
+    industries: [retail]
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{hex}}"
+        regex: "^#[0-9A-Fa-f]{6}$"
+  - name: Valid blood type
+    description: Blood type is one of the eight standard ABO/Rh combinations.
+    industries: [healthcare]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{blood_type}}"
+        allowed: ["'A+'", "'A-'", "'B+'", "'B-'", "'AB+'", "'AB-'", "'O+'", "'O-'"]
+  # --- Singapore (SG) rules, added 2026-10-19. Generated from the SG rule list; tested on Spark.
+  - name: Valid Singapore UEN format
+    description: UEN has one of the three ACRA formats for businesses, local companies and other entities.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: High
+    check:
+      function: regex_match
+      arguments:
+        column: "{{uen}}"
+        regex: "^([0-9]{8}[A-Za-z]|[0-9]{9}[A-Za-z]|[RSTrst][0-9]{2}[A-Za-z]{2}[0-9]{4}[A-Za-z])$"
+  - name: Valid Singapore UEN check letter
+    description: Check letter, issue year and entity type of the UEN agree with the ACRA rules for its format.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: High
+    slot_families: {uen: text}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "(upper(trim({{uen}})) rlike '^[0-9]{8}[A-Z]$' and substr(upper(trim({{uen}})), 9, 1) = substr('XMKECAWLJDB', pmod(10 * try_cast(substr(upper(trim({{uen}})), 1, 1) as int) + 4 * try_cast(substr(upper(trim({{uen}})), 2, 1) as int) + 9 * try_cast(substr(upper(trim({{uen}})), 3, 1) as int) + 3 * try_cast(substr(upper(trim({{uen}})), 4, 1) as int) + 8 * try_cast(substr(upper(trim({{uen}})), 5, 1) as int) + 2 * try_cast(substr(upper(trim({{uen}})), 6, 1) as int) + 7 * try_cast(substr(upper(trim({{uen}})), 7, 1) as int) + 1 * try_cast(substr(upper(trim({{uen}})), 8, 1) as int), 11) + 1, 1)) or (upper(trim({{uen}})) rlike '^[0-9]{9}[A-Z]$' and try_cast(substr(upper(trim({{uen}})), 1, 4) as int) <= year(current_date()) and substr(upper(trim({{uen}})), 10, 1) = substr('ZKCMDNERGWH', pmod(10 * try_cast(substr(upper(trim({{uen}})), 1, 1) as int) + 8 * try_cast(substr(upper(trim({{uen}})), 2, 1) as int) + 6 * try_cast(substr(upper(trim({{uen}})), 3, 1) as int) + 4 * try_cast(substr(upper(trim({{uen}})), 4, 1) as int) + 9 * try_cast(substr(upper(trim({{uen}})), 5, 1) as int) + 7 * try_cast(substr(upper(trim({{uen}})), 6, 1) as int) + 5 * try_cast(substr(upper(trim({{uen}})), 7, 1) as int) + 3 * try_cast(substr(upper(trim({{uen}})), 8, 1) as int) + 1 * try_cast(substr(upper(trim({{uen}})), 9, 1) as int), 11) + 1, 1)) or (upper(trim({{uen}})) rlike '^[RST][0-9]{2}[A-Z]{2}[0-9]{4}[A-Z]$' and substr(upper(trim({{uen}})), 4, 2) in ('CC', 'CD', 'CH', 'CL', 'CM', 'CP', 'CS', 'CX', 'DP', 'FB', 'FC', 'FM', 'FN', 'GA', 'GB', 'GS', 'HS', 'LL', 'LP', 'MB', 'MC', 'MD', 'MH', 'MM', 'MQ', 'NB', 'NR', 'PA', 'PB', 'PF', 'RF', 'RP', 'SM', 'SS', 'TC', 'TU', 'VH', 'XL') and (substr(upper(trim({{uen}})), 1, 1) <> 'T' or substr(upper(trim({{uen}})), 2, 2) <= substr(cast(year(current_date()) as string), 3, 2)) and substr(upper(trim({{uen}})), 10, 1) = substr('ABCDEFGHJKLMNPQRSTUVWX0123456789', pmod(4 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 1, 1)) - 1) + 3 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 2, 1)) - 1) + 5 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 3, 1)) - 1) + 3 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 4, 1)) - 1) + 10 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 5, 1)) - 1) + 2 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 6, 1)) - 1) + 2 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 7, 1)) - 1) + 5 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 8, 1)) - 1) + 7 * (instr('ABCDEFGHJKLMNPQRSTUVWX0123456789', substr(upper(trim({{uen}})), 9, 1)) - 1) - 5, 11) + 1, 1))"
+  - name: Valid Singapore GST registration number format
+    description: GST registration number has a UEN format or the IRAS M-series format, with optional hyphens.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{gst_reg_no}}"
+        regex: "^([0-9]{8}[A-Za-z]|[0-9]{9}[A-Za-z]|[RSTrst][0-9]{2}[A-Za-z]{2}[0-9]{4}[A-Za-z]|[Mm][0-9Rr]-?[0-9]{7}-?[0-9A-Za-z])$"
+  - name: Valid Singapore SSIC code
+    description: Code is five digits, the format of SSIC industry codes and of SSOC occupation codes.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{code}}"
+        regex: "^[0-9]{5}$"
+  - name: Valid Singapore bank code
+    description: Bank code is exactly four digits as used for Singapore bank clearing.
+    industries: [banking]
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{bank_code}}"
+        regex: "^[0-9]{4}$"
+  - name: Valid Singapore bank branch code
+    description: Branch code is exactly three digits as used for Singapore bank clearing.
+    industries: [banking]
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{branch_code}}"
+        regex: "^[0-9]{3}$"
+  - name: Valid Singapore bank SWIFT code
+    description: SWIFT code has a four-letter bank code, the country code SG, a location code and an optional branch code.
+    industries: [banking]
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{swift}}"
+        regex: "^[A-Z]{4}SG[A-Z0-9]{2}([A-Z0-9]{3})?$"
+  - name: Valid Singapore vehicle plate format
+    description: Vehicle plate is one to three letters, a number from 1 to 9999 and a check letter, with optional spaces.
+    industries: [logistics, insurance]
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{plate}}"
+        regex: "^[A-Za-z]{1,3} ?[1-9][0-9]{0,3} ?[A-EGHJ-MPR-UX-Za-eghj-mpr-ux-z]$"
+  - name: Valid Singapore vehicle plate check letter
+    description: Check letter of the vehicle plate agrees with the LTA checksum for its prefix and number.
+    industries: [logistics, insurance]
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    slot_families: {plate: text}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "upper(regexp_replace({{plate}}, ' ', '')) rlike '^[A-Z]{1,3}[1-9][0-9]{0,3}[A-Z]$' and substr(upper(regexp_replace({{plate}}, ' ', '')), -1, 1) = substr('AZYXUTSRPMLKJHGEDCB', pmod(9 * (case when length(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^([A-Z]+)', 1)) = 1 then 0 else ascii(substr(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^([A-Z]+)', 1), -2, 1)) - 64 end) + 4 * (ascii(substr(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^([A-Z]+)', 1), -1, 1)) - 64) + 5 * try_cast(substr(lpad(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^[A-Z]+([0-9]+)', 1), 4, '0'), 1, 1) as int) + 4 * try_cast(substr(lpad(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^[A-Z]+([0-9]+)', 1), 4, '0'), 2, 1) as int) + 3 * try_cast(substr(lpad(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^[A-Z]+([0-9]+)', 1), 4, '0'), 3, 1) as int) + 2 * try_cast(substr(lpad(regexp_extract(upper(regexp_replace({{plate}}, ' ', '')), '^[A-Z]+([0-9]+)', 1), 4, '0'), 4, 1) as int), 19) + 1, 1)"

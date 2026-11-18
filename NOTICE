@@ -1,0 +1,36 @@
+Kilnworks
+Copyright (c) 2026 Yougasundar Panneer Selvam. All rights reserved.
+
+This file lists the third-party parts of Kilnworks. Each part has its own
+owner and its own licence. The LICENSE file does not apply to these parts.
+
+Included in this repository
+---------------------------
+1. Databricks Labs DQX
+   Folder:    dqx/
+   Source:    https://github.com/databrickslabs/dqx
+   Owner:     Copyright (2024) Databricks, Inc.
+   Licence:   Databricks License (dqx/LICENSE). Also read dqx/NOTICE.
+
+   Kilnworks is built on DQX. The dqx folder is a copy of DQX with changes
+   and additions by the Owner: the Kilnworks app screens and back end, the
+   Singapore and APAC rule packs and the Kilnworks branding. The file
+   docs/dqx-changes.md lists the changes.
+
+   The Databricks License applies to all files in the dqx folder, also to the
+   changed and added files. That licence lets you use DQX only with the
+   Databricks services. Keep dqx/LICENSE and dqx/NOTICE with the code.
+
+Used, but not included
+----------------------
+These parts are installed or downloaded when you build, deploy or run
+the software:
+- The Python packages in pyproject.toml, dqx/pyproject.toml and
+  dqx/app/pyproject.toml.
+- The npm packages in dqx/app/package.json.
+
+Trademarks
+----------
+Databricks and Unity Catalog are trademarks of Databricks, Inc. Other
+names can be trademarks of their owners. This software is not a product of
+Databricks, Inc., and Databricks, Inc. does not endorse it.

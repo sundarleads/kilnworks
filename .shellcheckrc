@@ -1,0 +1,3 @@
+# ShellCheck settings: follow the shared files in scripts/lib.
+external-sources=true
+source-path=SCRIPTDIR

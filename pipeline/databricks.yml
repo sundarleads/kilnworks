@@ -1,0 +1,21 @@
+# Kilnworks landing code bundle (Yougasundar Panneer Selvam, 18 Oct 2026). Built on Databricks Labs DQX.
+# Spec: kilnworks/spec/kilnworks-v1.md, section 7.
+#
+# This bundle only copies the landing code to the workspace:
+#   /Workspace/Shared/kilnworks/pipeline/files/src/landing_job.py
+# It has no jobs. scripts/kilnworks-onboard-agency.sh creates one landing job for each agency
+# (kilnworks-landing-<catalog>), which runs as the agency service principal
+# (kilnworks-runner-<catalog>) and uses this code.
+bundle:
+  name: kilnworks-landing
+
+sync:
+  include:
+    - src/*.py
+
+targets:
+  kilnworks:
+    default: true
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/kilnworks/pipeline

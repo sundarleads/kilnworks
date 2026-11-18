@@ -1,0 +1,7 @@
+# Gitleaks: findings that are not secrets.
+# These are setting names in Databricks Labs DQX code (for example "jobs_compute"), not keys.
+dqx/app/marketplace/src/databricks_labs_dqx_app/backend/services/app_settings_service.py:generic-api-key:1280
+dqx/app/src/databricks_labs_dqx_app/backend/services/app_settings_service.py:generic-api-key:1280
+dqx/app/src/databricks_labs_dqx_app/ui/lib/branding/cache.ts:generic-api-key:6
+dqx/app/tests/test_app_settings_service.py:generic-api-key:419
+dqx/src/databricks/labs/dqx/installer/workflow_installer.py:generic-api-key:399

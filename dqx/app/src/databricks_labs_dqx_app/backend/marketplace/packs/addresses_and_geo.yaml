@@ -1,0 +1,301 @@
+id: addresses-and-geo
+title: Addresses & Geography
+icon: MapPin
+description: >
+  Postal, country, coordinate and administrative-region checks across
+  several regions.
+rules:
+  - name: Valid UK postcode
+    description: Postcode matches the UK outward and inward code structure.
+    regions: [uk]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postcode}}"
+        regex: "^[A-Za-z]{1,2}[0-9][0-9A-Za-z]? ?[0-9][A-Za-z]{2}$"
+  - name: Valid Canadian postal code
+    description: Postal code matches the Canadian alternating-letter-digit pattern.
+    regions: [canada]
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postal_code}}"
+        regex: "^[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]$"
+  - name: Valid Netherlands postcode
+    description: Postcode matches the Dutch four-digit plus two-letter format.
+    regions: [eu, netherlands]
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postcode}}"
+        regex: "^[0-9]{4} ?[A-Za-z]{2}$"
+  - name: Valid German postcode
+    description: Postcode is exactly five digits as required in Germany.
+    regions: [eu, germany]
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postcode}}"
+        regex: "^[0-9]{5}$"
+  - name: Valid French postcode
+    description: Postcode is exactly five digits as required in France.
+    regions: [eu, france]
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postcode}}"
+        regex: "^[0-9]{5}$"
+  - name: Valid Australian postcode
+    description: Postcode is exactly four digits as required in Australia.
+    regions: [australia]
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postcode}}"
+        regex: "^[0-9]{4}$"
+  - name: Valid postcode (generic)
+    description: Postcode contains only alphanumeric characters, spaces, and hyphens.
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postcode}}"
+        regex: "^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$"
+  - name: Valid ISO-2 country code
+    description: Country code is a recognised ISO 3166-1 alpha-2 code.
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{country}}"
+        allowed: ["'AD'", "'AE'", "'AF'", "'AG'", "'AI'", "'AL'", "'AM'", "'AO'", "'AQ'", "'AR'", "'AS'", "'AT'", "'AU'", "'AW'", "'AX'", "'AZ'", "'BA'", "'BB'", "'BD'", "'BE'", "'BF'", "'BG'", "'BH'", "'BI'", "'BJ'", "'BL'", "'BM'", "'BN'", "'BO'", "'BQ'", "'BR'", "'BS'", "'BT'", "'BV'", "'BW'", "'BY'", "'BZ'", "'CA'", "'CC'", "'CD'", "'CF'", "'CG'", "'CH'", "'CI'", "'CK'", "'CL'", "'CM'", "'CN'", "'CO'", "'CR'", "'CU'", "'CV'", "'CW'", "'CX'", "'CY'", "'CZ'", "'DE'", "'DJ'", "'DK'", "'DM'", "'DO'", "'DZ'", "'EC'", "'EE'", "'EG'", "'EH'", "'ER'", "'ES'", "'ET'", "'FI'", "'FJ'", "'FK'", "'FM'", "'FO'", "'FR'", "'GA'", "'GB'", "'GD'", "'GE'", "'GF'", "'GG'", "'GH'", "'GI'", "'GL'", "'GM'", "'GN'", "'GP'", "'GQ'", "'GR'", "'GS'", "'GT'", "'GU'", "'GW'", "'GY'", "'HK'", "'HM'", "'HN'", "'HR'", "'HT'", "'HU'", "'ID'", "'IE'", "'IL'", "'IM'", "'IN'", "'IO'", "'IQ'", "'IR'", "'IS'", "'IT'", "'JE'", "'JM'", "'JO'", "'JP'", "'KE'", "'KG'", "'KH'", "'KI'", "'KM'", "'KN'", "'KP'", "'KR'", "'KW'", "'KY'", "'KZ'", "'LA'", "'LB'", "'LC'", "'LI'", "'LK'", "'LR'", "'LS'", "'LT'", "'LU'", "'LV'", "'LY'", "'MA'", "'MC'", "'MD'", "'ME'", "'MF'", "'MG'", "'MH'", "'MK'", "'ML'", "'MM'", "'MN'", "'MO'", "'MP'", "'MQ'", "'MR'", "'MS'", "'MT'", "'MU'", "'MV'", "'MW'", "'MX'", "'MY'", "'MZ'", "'NA'", "'NC'", "'NE'", "'NF'", "'NG'", "'NI'", "'NL'", "'NO'", "'NP'", "'NR'", "'NU'", "'NZ'", "'OM'", "'PA'", "'PE'", "'PF'", "'PG'", "'PH'", "'PK'", "'PL'", "'PM'", "'PN'", "'PR'", "'PS'", "'PT'", "'PW'", "'PY'", "'QA'", "'RE'", "'RO'", "'RS'", "'RU'", "'RW'", "'SA'", "'SB'", "'SC'", "'SD'", "'SE'", "'SG'", "'SH'", "'SI'", "'SJ'", "'SK'", "'SL'", "'SM'", "'SN'", "'SO'", "'SR'", "'SS'", "'ST'", "'SV'", "'SX'", "'SY'", "'SZ'", "'TC'", "'TD'", "'TF'", "'TG'", "'TH'", "'TJ'", "'TK'", "'TL'", "'TM'", "'TN'", "'TO'", "'TR'", "'TT'", "'TV'", "'TW'", "'TZ'", "'UA'", "'UG'", "'UM'", "'US'", "'UY'", "'UZ'", "'VA'", "'VC'", "'VE'", "'VG'", "'VI'", "'VN'", "'VU'", "'WF'", "'WS'", "'YE'", "'YT'", "'ZA'", "'ZM'", "'ZW'"]
+  - name: Valid ISO-3 country code
+    description: Country code is a recognised ISO 3166-1 alpha-3 code.
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{country}}"
+        allowed: ["'ABW'", "'AFG'", "'AGO'", "'AIA'", "'ALA'", "'ALB'", "'AND'", "'ARE'", "'ARG'", "'ARM'", "'ASM'", "'ATA'", "'ATF'", "'ATG'", "'AUS'", "'AUT'", "'AZE'", "'BDI'", "'BEL'", "'BEN'", "'BES'", "'BFA'", "'BGD'", "'BGR'", "'BHR'", "'BHS'", "'BIH'", "'BLM'", "'BLR'", "'BLZ'", "'BMU'", "'BOL'", "'BRA'", "'BRB'", "'BRN'", "'BTN'", "'BVT'", "'BWA'", "'CAF'", "'CAN'", "'CCK'", "'CHE'", "'CHL'", "'CHN'", "'CIV'", "'CMR'", "'COD'", "'COG'", "'COK'", "'COL'", "'COM'", "'CPV'", "'CRI'", "'CUB'", "'CUW'", "'CXR'", "'CYM'", "'CYP'", "'CZE'", "'DEU'", "'DJI'", "'DMA'", "'DNK'", "'DOM'", "'DZA'", "'ECU'", "'EGY'", "'ERI'", "'ESH'", "'ESP'", "'EST'", "'ETH'", "'FIN'", "'FJI'", "'FLK'", "'FRA'", "'FRO'", "'FSM'", "'GAB'", "'GBR'", "'GEO'", "'GGY'", "'GHA'", "'GIB'", "'GIN'", "'GLP'", "'GMB'", "'GNB'", "'GNQ'", "'GRC'", "'GRD'", "'GRL'", "'GTM'", "'GUF'", "'GUM'", "'GUY'", "'HKG'", "'HMD'", "'HND'", "'HRV'", "'HTI'", "'HUN'", "'IDN'", "'IMN'", "'IND'", "'IOT'", "'IRL'", "'IRN'", "'IRQ'", "'ISL'", "'ISR'", "'ITA'", "'JAM'", "'JEY'", "'JOR'", "'JPN'", "'KAZ'", "'KEN'", "'KGZ'", "'KHM'", "'KIR'", "'KNA'", "'KOR'", "'KWT'", "'LAO'", "'LBN'", "'LBR'", "'LBY'", "'LCA'", "'LIE'", "'LKA'", "'LSO'", "'LTU'", "'LUX'", "'LVA'", "'MAC'", "'MAF'", "'MAR'", "'MCO'", "'MDA'", "'MDG'", "'MDV'", "'MEX'", "'MHL'", "'MKD'", "'MLI'", "'MLT'", "'MMR'", "'MNE'", "'MNG'", "'MNP'", "'MOZ'", "'MRT'", "'MSR'", "'MTQ'", "'MUS'", "'MWI'", "'MYS'", "'MYT'", "'NAM'", "'NCL'", "'NER'", "'NFK'", "'NGA'", "'NIC'", "'NIU'", "'NLD'", "'NOR'", "'NPL'", "'NRU'", "'NZL'", "'OMN'", "'PAK'", "'PAN'", "'PCN'", "'PER'", "'PHL'", "'PLW'", "'PNG'", "'POL'", "'PRI'", "'PRK'", "'PRT'", "'PRY'", "'PSE'", "'PYF'", "'QAT'", "'REU'", "'ROU'", "'RUS'", "'RWA'", "'SAU'", "'SDN'", "'SEN'", "'SGP'", "'SGS'", "'SHN'", "'SJM'", "'SLB'", "'SLE'", "'SLV'", "'SMR'", "'SOM'", "'SPM'", "'SRB'", "'SSD'", "'STP'", "'SUR'", "'SVK'", "'SVN'", "'SWE'", "'SWZ'", "'SXM'", "'SYC'", "'SYR'", "'TCA'", "'TCD'", "'TGO'", "'THA'", "'TJK'", "'TKL'", "'TKM'", "'TLS'", "'TON'", "'TTO'", "'TUN'", "'TUR'", "'TUV'", "'TWN'", "'TZA'", "'UGA'", "'UKR'", "'UMI'", "'URY'", "'USA'", "'UZB'", "'VAT'", "'VCT'", "'VEN'", "'VGB'", "'VIR'", "'VNM'", "'VUT'", "'WLF'", "'WSM'", "'YEM'", "'ZAF'", "'ZMB'", "'ZWE'"]
+  - name: Valid latitude
+    description: Latitude value falls within the valid range of -90 to 90 degrees.
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_range
+      arguments:
+        column: "{{lat}}"
+        min_limit: -90
+        max_limit: 90
+  - name: Valid longitude
+    description: Longitude value falls within the valid range of -180 to 180 degrees.
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_range
+      arguments:
+        column: "{{lon}}"
+        min_limit: -180
+        max_limit: 180
+  - name: Valid US state code
+    description: State code is one of the recognised US state and territory abbreviations.
+    regions: [us]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{state}}"
+        allowed: ["'AL'", "'AK'", "'AZ'", "'AR'", "'CA'", "'CO'", "'CT'", "'DE'", "'FL'", "'GA'", "'HI'", "'ID'", "'IL'", "'IN'", "'IA'", "'KS'", "'KY'", "'LA'", "'ME'", "'MD'", "'MA'", "'MI'", "'MN'", "'MS'", "'MO'", "'MT'", "'NE'", "'NV'", "'NH'", "'NJ'", "'NM'", "'NY'", "'NC'", "'ND'", "'OH'", "'OK'", "'OR'", "'PA'", "'RI'", "'SC'", "'SD'", "'TN'", "'TX'", "'UT'", "'VT'", "'VA'", "'WA'", "'WV'", "'WI'", "'WY'", "'DC'", "'PR'", "'GU'", "'VI'", "'AS'", "'MP'"]
+  - name: Valid Canadian province code
+    description: Province code is one of the recognised Canadian province and territory abbreviations.
+    regions: [canada]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{province}}"
+        allowed: ["'AB'", "'BC'", "'MB'", "'NB'", "'NL'", "'NS'", "'NT'", "'NU'", "'ON'", "'PE'", "'QC'", "'SK'", "'YT'"]
+  - name: Valid Australian state code
+    description: State code is one of the recognised Australian state and territory abbreviations.
+    regions: [australia]
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{state}}"
+        allowed: ["'NSW'", "'VIC'", "'QLD'", "'SA'", "'WA'", "'TAS'", "'NT'", "'ACT'"]
+  - name: Valid ISO-639 language code
+    description: Language code is a recognised ISO 639-1 code.
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{language}}"
+        allowed: ["'aa'", "'ab'", "'ae'", "'af'", "'ak'", "'am'", "'an'", "'ar'", "'as'", "'av'", "'ay'", "'az'", "'ba'", "'be'", "'bg'", "'bi'", "'bm'", "'bn'", "'bo'", "'br'", "'bs'", "'ca'", "'ce'", "'ch'", "'co'", "'cr'", "'cs'", "'cu'", "'cv'", "'cy'", "'da'", "'de'", "'dv'", "'dz'", "'ee'", "'el'", "'en'", "'eo'", "'es'", "'et'", "'eu'", "'fa'", "'ff'", "'fi'", "'fj'", "'fo'", "'fr'", "'fy'", "'ga'", "'gd'", "'gl'", "'gn'", "'gu'", "'gv'", "'ha'", "'he'", "'hi'", "'ho'", "'hr'", "'ht'", "'hu'", "'hy'", "'hz'", "'ia'", "'id'", "'ie'", "'ig'", "'ii'", "'ik'", "'io'", "'is'", "'it'", "'iu'", "'ja'", "'jv'", "'ka'", "'kg'", "'ki'", "'kj'", "'kk'", "'kl'", "'km'", "'kn'", "'ko'", "'kr'", "'ks'", "'ku'", "'kv'", "'kw'", "'ky'", "'la'", "'lb'", "'lg'", "'li'", "'ln'", "'lo'", "'lt'", "'lu'", "'lv'", "'mg'", "'mh'", "'mi'", "'mk'", "'ml'", "'mn'", "'mr'", "'ms'", "'mt'", "'my'", "'na'", "'nb'", "'nd'", "'ne'", "'ng'", "'nl'", "'nn'", "'no'", "'nr'", "'nv'", "'ny'", "'oc'", "'oj'", "'om'", "'or'", "'os'", "'pa'", "'pi'", "'pl'", "'ps'", "'pt'", "'qu'", "'rm'", "'rn'", "'ro'", "'ru'", "'rw'", "'sa'", "'sc'", "'sd'", "'se'", "'sg'", "'sh'", "'si'", "'sk'", "'sl'", "'sm'", "'sn'", "'so'", "'sq'", "'sr'", "'ss'", "'st'", "'su'", "'sv'", "'sw'", "'ta'", "'te'", "'tg'", "'th'", "'ti'", "'tk'", "'tl'", "'tn'", "'to'", "'tr'", "'ts'", "'tt'", "'tw'", "'ty'", "'ug'", "'uk'", "'ur'", "'uz'", "'ve'", "'vi'", "'vo'", "'wa'", "'wo'", "'xh'", "'yi'", "'yo'", "'za'", "'zh'", "'zu'"]
+  - name: Valid continent code
+    description: Continent code is one of the seven standard two-letter continent abbreviations.
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{continent}}"
+        allowed: ["'AF'", "'AN'", "'AS'", "'EU'", "'NA'", "'OC'", "'SA'"]
+  # --- Singapore (SG) rules, added 2026-10-19. Generated from the SG rule list; tested on Spark.
+  - name: Valid Singapore postal code
+    description: Postal code is exactly six digits as required in Singapore.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postal_code}}"
+        regex: "^[0-9]{6}$"
+  - name: Valid Singapore postal sector
+    description: First two digits of the postal code are a postal sector from 01 to 82 other than 74.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: regex_match
+      arguments:
+        column: "{{postal_code}}"
+        regex: "^(0[1-9]|[1-6][0-9]|7[0-35-9]|8[0-2])[0-9]{4}$"
+  - name: Valid Singapore postal district
+    description: Postal district is a number from 1 to 28, with an optional D prefix or leading zero.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{district}}"
+        regex: "^[Dd]?(0?[1-9]|1[0-9]|2[0-8])$"
+  - name: Singapore postal code must match postal district
+    description: Postal district agrees with the URA district of the postal sector in the postal code.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    criticality: warn
+    dimension: Consistency
+    severity: Medium
+    slot_families: {postal_code: text, district: text}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "(case substr(trim(cast({{postal_code}} as string)), 1, 2) when '01' then 1 when '02' then 1 when '03' then 1 when '04' then 1 when '05' then 1 when '06' then 1 when '07' then 2 when '08' then 2 when '14' then 3 when '15' then 3 when '16' then 3 when '09' then 4 when '10' then 4 when '11' then 5 when '12' then 5 when '13' then 5 when '17' then 6 when '18' then 7 when '19' then 7 when '20' then 8 when '21' then 8 when '22' then 9 when '23' then 9 when '24' then 10 when '25' then 10 when '26' then 10 when '27' then 10 when '28' then 11 when '29' then 11 when '30' then 11 when '31' then 12 when '32' then 12 when '33' then 12 when '34' then 13 when '35' then 13 when '36' then 13 when '37' then 13 when '38' then 14 when '39' then 14 when '40' then 14 when '41' then 14 when '42' then 15 when '43' then 15 when '44' then 15 when '45' then 15 when '46' then 16 when '47' then 16 when '48' then 16 when '49' then 17 when '50' then 17 when '81' then 17 when '51' then 18 when '52' then 18 when '53' then 19 when '54' then 19 when '55' then 19 when '82' then 19 when '56' then 20 when '57' then 20 when '58' then 21 when '59' then 21 when '60' then 22 when '61' then 22 when '62' then 22 when '63' then 22 when '64' then 22 when '65' then 23 when '66' then 23 when '67' then 23 when '68' then 23 when '69' then 24 when '70' then 24 when '71' then 24 when '72' then 25 when '73' then 25 when '77' then 26 when '78' then 26 when '75' then 27 when '76' then 27 when '79' then 28 when '80' then 28 end) = try_cast(regexp_replace(cast({{district}} as string), '[^0-9]', '') as int)"
+  - name: Valid Singapore planning area
+    description: Planning area is one of the 55 URA Master Plan planning areas.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{planning_area}}"
+        allowed: ["'Bishan'", "'Bukit Merah'", "'Bukit Timah'", "'Downtown Core'", "'Geylang'", "'Kallang'", "'Marina East'", "'Marina South'", "'Marine Parade'", "'Museum'", "'Newton'", "'Novena'", "'Orchard'", "'Outram'", "'Queenstown'", "'River Valley'", "'Rochor'", "'Singapore River'", "'Southern Islands'", "'Straits View'", "'Tanglin'", "'Toa Payoh'", "'Bedok'", "'Changi'", "'Changi Bay'", "'Pasir Ris'", "'Paya Lebar'", "'Tampines'", "'Central Water Catchment'", "'Lim Chu Kang'", "'Mandai'", "'Sembawang'", "'Simpang'", "'Sungei Kadut'", "'Woodlands'", "'Yishun'", "'Ang Mo Kio'", "'Hougang'", "'North-Eastern Islands'", "'Punggol'", "'Seletar'", "'Sengkang'", "'Serangoon'", "'Boon Lay'", "'Bukit Batok'", "'Bukit Panjang'", "'Choa Chu Kang'", "'Clementi'", "'Jurong East'", "'Jurong West'", "'Pioneer'", "'Tengah'", "'Tuas'", "'Western Islands'", "'Western Water Catchment'"]
+        case_sensitive: false
+  - name: Valid Singapore region
+    description: Region is one of the five URA regions, with or without the word Region.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{region}}"
+        allowed: ["'Central Region'", "'East Region'", "'North Region'", "'North-East Region'", "'West Region'", "'Central'", "'East'", "'North'", "'North-East'", "'West'"]
+        case_sensitive: false
+  - name: Valid Singapore HDB town
+    description: Town is one of the 27 HDB towns and estates.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{town}}"
+        allowed: ["'Ang Mo Kio'", "'Bedok'", "'Bishan'", "'Bukit Batok'", "'Bukit Merah'", "'Bukit Panjang'", "'Bukit Timah'", "'Central Area'", "'Choa Chu Kang'", "'Clementi'", "'Geylang'", "'Hougang'", "'Jurong East'", "'Jurong West'", "'Kallang/Whampoa'", "'Marine Parade'", "'Pasir Ris'", "'Punggol'", "'Queenstown'", "'Sembawang'", "'Sengkang'", "'Serangoon'", "'Tampines'", "'Tengah'", "'Toa Payoh'", "'Woodlands'", "'Yishun'"]
+        case_sensitive: false
+  - name: Valid Singapore HDB flat type
+    description: Flat type is one of the HDB flat types from 1 Room to Multi-Generation.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{flat_type}}"
+        allowed: ["'1 Room'", "'2 Room'", "'3 Room'", "'4 Room'", "'5 Room'", "'Executive'", "'Multi-Generation'"]
+        case_sensitive: false
+  - name: Valid Singapore block number
+    description: Block number is one to four digits with an optional letter suffix.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{block}}"
+        regex: "^[0-9]{1,4}[A-Za-z]?$"
+  - name: Valid Singapore unit number
+    description: "Unit number has the floor-unit form such as #05-123, with an optional basement B and letter suffix."
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Low
+    check:
+      function: regex_match
+      arguments:
+        column: "{{unit}}"
+        regex: "^#?[Bb]?[0-9]{1,3}-[0-9]{1,5}[A-Za-z]?$"
+  - name: Coordinates must be within Singapore
+    description: Latitude and longitude fall inside the bounding box of Singapore and its outlying islands.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Accuracy
+    severity: Medium
+    slot_families: {lat: numeric, lon: numeric}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "{{lat}} between 1.15 and 1.48 and {{lon}} between 103.59 and 104.41"
+  - name: Country must be Singapore
+    description: Country is Singapore as a name or as the ISO code SG or SGP.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Consistency
+    severity: Medium
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{country}}"
+        allowed: ["'SG'", "'SGP'", "'Singapore'", "'Republic of Singapore'"]
+        case_sensitive: false

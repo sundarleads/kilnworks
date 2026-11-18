@@ -1,0 +1,30 @@
+# Kilnworks quality settings for the code outside dqx/ (pipeline/ and tests/unit/).
+# The code in dqx/app uses the settings in dqx/app/pyproject.toml.
+[project]
+name = "kilnworks"
+version = "1.0.0"
+description = "Kilnworks: governed data quality for agency data. Built on Databricks Labs DQX."
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP", "N", "C4", "SIM", "RUF"]
+# N812: "functions as F" is the standard PySpark import.
+ignore = ["N812"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+# Scenario tests run our own scripts (bash, git) in a sandbox with fixed arguments.
+"tests/scenarios/**" = ["S101", "S603", "S607"]
+# Databricks notebook sources: spark and display are notebook globals, and cells import late.
+"tests/integration/**" = ["S101", "E402", "E501", "F821", "S608"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-ra --strict-markers"
+
+[tool.bandit]
+exclude_dirs = ["dqx", "tests"]

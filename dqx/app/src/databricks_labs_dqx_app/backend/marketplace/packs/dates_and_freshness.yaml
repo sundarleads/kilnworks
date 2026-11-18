@@ -1,0 +1,106 @@
+id: dates-and-freshness
+title: Dates & Freshness
+icon: CalendarClock
+description: >
+  Timestamp validity, ordering, freshness, and calendar-name checks.
+rules:
+  - name: Must not be in the future
+    description: Timestamp is not later than the current time.
+    dimension: Validity
+    severity: Medium
+    check:
+      function: is_not_in_future
+      arguments:
+        column: "{{ts}}"
+  - name: End must not precede start
+    description: End timestamp is greater than or equal to the start timestamp.
+    dimension: Consistency
+    severity: High
+    slot_families: {end_ts: temporal, start_ts: temporal}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "{{end_ts}} >= {{start_ts}}"
+  - name: Must be fresh (within SLA)
+    description: Timestamp is no older than one day from now.
+    dimension: Timeliness
+    severity: Medium
+    check:
+      function: is_data_fresh
+      arguments:
+        column: "{{ts}}"
+        max_age_minutes: 1440
+  - name: Admission before discharge
+    description: Admission timestamp is earlier than or equal to the discharge timestamp.
+    industries: [healthcare]
+    dimension: Consistency
+    severity: High
+    slot_families: {admission_ts: temporal, discharge_ts: temporal}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "{{admission_ts}} <= {{discharge_ts}}"
+  - name: Valid day-of-week name
+    description: Day name is one of the seven standard English weekday names.
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{day}}"
+        allowed: ["'Monday'", "'Tuesday'", "'Wednesday'", "'Thursday'", "'Friday'", "'Saturday'", "'Sunday'"]
+  - name: Valid month name
+    description: Month name is one of the twelve standard English month names.
+    dimension: Validity
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{month}}"
+        allowed: ["'January'", "'February'", "'March'", "'April'", "'May'", "'June'", "'July'", "'August'", "'September'", "'October'", "'November'", "'December'"]
+  # --- Singapore (SG) rules, added 2026-10-19. Generated from the SG rule list; tested on Spark.
+  - name: Valid Singapore date format
+    description: Date text has the Singapore day-first format dd/MM/yyyy and is a real calendar date.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    slot_families: {date: text}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "{{date}} rlike '^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[1-9][0-9]{3}$' and try_cast(substr({{date}}, 1, 2) as int) <= day(last_day(make_date(try_cast(substr({{date}}, 7, 4) as int), try_cast(substr({{date}}, 4, 2) as int), 1)))"
+  - name: Valid Singapore date-time format
+    description: Date-time text has the Singapore day-first format dd/MM/yyyy HH:mm:ss and is a real date and time.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Validity
+    severity: Medium
+    slot_families: {ts: text}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "{{ts}} rlike '^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[1-9][0-9]{3} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$' and try_cast(substr({{ts}}, 1, 2) as int) <= day(last_day(make_date(try_cast(substr({{ts}}, 7, 4) as int), try_cast(substr({{ts}}, 4, 2) as int), 1)))"
+  - name: Singapore government financial year must match date
+    description: Financial year label such as FY2024 agrees with the date, where FY2024 runs from 1 April 2024 to 31 March 2025.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Consistency
+    severity: Medium
+    slot_families: {fy_label: text, record_date: temporal}
+    check:
+      function: sql_expression
+      arguments:
+        expression: "regexp_replace(upper({{fy_label}}), ' ', '') = concat('FY', cast(year(add_months({{record_date}}, -3)) as string))"
+  - name: Valid Singapore time zone
+    description: Time zone is Asia/Singapore or a common name or offset for Singapore time.
+    regions: [apac, singapore]
+    added_on: 2026-10-19
+    dimension: Consistency
+    severity: Low
+    check:
+      function: is_in_list
+      arguments:
+        column: "{{time_zone}}"
+        allowed: ["'Asia/Singapore'", "'Singapore'", "'SGT'", "'UTC+08:00'", "'+08:00'"]
+        case_sensitive: false

@@ -1,0 +1,34 @@
+# Kilnworks deploy target for the Kilnworks fork of DQX Studio (built on Databricks Labs DQX).
+# Made by Yougasundar Panneer Selvam on 18 Oct 2026.
+# scripts/kilnworks-deploy.sh copies this file to dqx/app/ (git ignores target.*.yml there).
+# The app is built from source (dqx/app, branch kilnworks): the default "artifacts" build
+# of databricks.yml runs scripts/build_app.py. Build tools: uv, Node.js 18+, yarn.
+# kilnworks-deploy.sh sets these variables: catalog_name, existing_warehouse_id,
+# dqx_service_principal_application_id.
+targets:
+  kilnworks:
+    # All bundle files go to one shared folder, not to the user's .bundle folder.
+    workspace:
+      root_path: /Workspace/Shared/kilnworks/studio
+    variables:
+      # Owner of the catalog: a service principal, so the catalog does not belong to one person.
+      # kilnworks-deploy.sh creates it and gives the deploying user MANAGE on the catalog.
+      # Workspace groups (admins, or groups made in the workspace) cannot own Unity Catalog
+      # objects: tested 18 Oct 2026, PRINCIPAL_DOES_NOT_EXIST. An account-level group also works.
+      catalog_owner: kilnworks_owner_sp
+      # Kilnworks names.
+      app_name: kilnworks-studio
+      prefix: studio
+      lakebase_project_id: kilnworks-db
+      lakebase_schema_name: studio
+      # Broad mode: workspace ACLs use "users", Unity Catalog grants use "account users".
+      studio_user_group: users
+      studio_uc_principal: "account users"
+    resources:
+      jobs:
+        dqx_task_runner:
+          name: kilnworks-studio-task-runner
+          # Free Edition allows 5 concurrent job tasks for each account.
+          max_concurrent_runs: 3
+          queue:
+            enabled: true

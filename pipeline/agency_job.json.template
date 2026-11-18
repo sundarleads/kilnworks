@@ -1,0 +1,40 @@
+{
+  "name": "kilnworks-landing-${CATALOG}",
+  "description": "Kilnworks landing for agency catalog ${CATALOG}. Started by Kilnworks (Run now, landing schedules, access check). Runs as ${RUNNER_NAME}.",
+  "max_concurrent_runs": 1,
+  "queue": {"enabled": true},
+  "run_as": {"service_principal_name": "${RUNNER_APP_ID}"},
+  "parameters": [
+    {"name": "mode", "default": "land"},
+    {"name": "only_table", "default": ""},
+    {"name": "config_json", "default": "{}"},
+    {"name": "checks_json", "default": "[]"}
+  ],
+  "tasks": [
+    {
+      "task_key": "landing",
+      "environment_key": "kilnworks",
+      "spark_python_task": {
+        "python_file": "${CODE_ROOT}/src/landing_job.py",
+        "parameters": [
+          "--studio-catalog", "${STUDIO_CATALOG}",
+          "--studio-schema", "${RUNS_SCHEMA}",
+          "--mode", "{{job.parameters.mode}}",
+          "--only-table", "{{job.parameters.only_table}}",
+          "--config-json", "{{job.parameters.config_json}}",
+          "--checks-json", "{{job.parameters.checks_json}}"
+        ]
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "kilnworks",
+      "spec": {
+        "environment_version": "4",
+        "dependencies": ["databricks-labs-dqx==${DQX_VERSION}"]
+      }
+    }
+  ],
+  "tags": {"app": "kilnworks", "agency_catalog": "${CATALOG}"}
+}

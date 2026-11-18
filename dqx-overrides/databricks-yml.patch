@@ -1,0 +1,78 @@
+diff --git a/app/databricks.yml b/app/databricks.yml
+index 3d59301d..b32238a4 100644
+--- a/app/databricks.yml
++++ b/app/databricks.yml
+@@ -1,3 +1,11 @@
++# NOTICE: This file was modified by Yougasundar Panneer Selvam on 18 Oct 2026 for the Kilnworks
++# accelerator (built on Databricks Labs DQX). Changes:
++# 1. The app and the dashboard use an existing SQL warehouse (variable
++#    existing_warehouse_id), and the bundle-managed sql_warehouses block is
++#    removed. Reason: Databricks Free Edition allows one SQL warehouse only.
++# 2. The variable catalog_owner is added (used by the Kilnworks deploy script).
++# All other content is the original DQX Studio code.
++
+ bundle:
+   name: "dqx-studio"
+ 
+@@ -44,6 +52,11 @@ variables:
+   sql_warehouse_size:
+     description: "Cluster size of the bundle-managed SQL warehouse (e.g. 2X-Small / Small / Medium)."
+     default: "Small"
++  existing_warehouse_id:
++    description: "Kilnworks: ID of an existing SQL warehouse that the app and the dashboard use (Free Edition allows one warehouse)."
++  catalog_owner:
++    description: "Kilnworks: service principal (display name) that owns the catalog. scripts/kilnworks-deploy.sh creates it. Workspace groups cannot own Unity Catalog objects."
++    default: "kilnworks_owner_sp"
+   app_source_path:
+     description: "App source directory: local build or prebuilt Studio release"
+     default: ".build"
+@@ -223,7 +236,7 @@ resources:
+         - name: "dqx-sql-warehouse"
+           description: "SQL Warehouse for DQX Studio queries"
+           sql_warehouse:
+-            id: ${resources.sql_warehouses.dqx_sql_warehouse.id}
++            id: ${var.existing_warehouse_id}
+             permission: "CAN_MANAGE"
+         - name: "dqx-task-runner-job"
+           description: "Job for async profiler and dry-run tasks"
+@@ -254,29 +267,8 @@ resources:
+         - group_name: ${var.admin_group}
+           level: "CAN_USE"
+ 
+-  # Bundle-managed SQL warehouse. The app queries it (app SP via the binding above)
+-  # and the configured audience's OBO dry-run/preview queries run through it.
+-  sql_warehouses:
+-    dqx_sql_warehouse:
+-      name: ${var.sql_warehouse_name}
+-      tags:
+-        custom_tags:
+-          - key: app
+-            value: dqx-studio
+-      cluster_size: ${var.sql_warehouse_size}
+-      max_num_clusters: 1
+-      auto_stop_mins: 10
+-      enable_serverless_compute: true
+-      warehouse_type: PRO
+-      # List the app SP explicitly: with ``permissions`` set, the app's warehouse
+-      # binding would otherwise override them and drop its access.
+-      permissions:
+-        - level: CAN_MANAGE
+-          service_principal_name: ${resources.apps.dqx-studio.service_principal_client_id}
+-        - level: CAN_USE
+-          group_name: ${var.studio_user_group}
+-        - level: CAN_USE
+-          group_name: ${var.admin_group}
++  # Kilnworks: the bundle-managed sql_warehouses block is removed. The app and
++  # the dashboard use the existing warehouse in var.existing_warehouse_id.
+ 
+   # Stateful storage. ``lifecycle.prevent_destroy: true`` makes ``bundle destroy``
+   # (or a replacing deploy) fail fast instead of dropping data; to tear down, drop
+@@ -481,7 +473,7 @@ resources:
+     dqx_quality_overview:
+       display_name: "[${bundle.target}] DQX Quality Overview"
+       file_path: ./dashboards/dqx_quality_overview.lvdash.json
+-      warehouse_id: ${resources.sql_warehouses.dqx_sql_warehouse.id}
++      warehouse_id: ${var.existing_warehouse_id}
+       dataset_catalog: ${var.catalog_name}
+       dataset_schema: ${var.schema_name}
+       embed_credentials: true
